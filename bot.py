@@ -475,6 +475,40 @@ def build_bot(data_dir, legacy_guild_id=None):
     async def report_cn(interaction: discord.Interaction):
         await report.callback(interaction)
 
+    @bot.tree.command(name="help", description="Show all commands | 查看所有机器人命令")
+    @app_commands.guild_only()
+    async def help_command(interaction: discord.Interaction):
+        # Help is available even before the server is configured.
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        lines = [
+            "**📖 命令帮助 | Activity Recorder Help**",
+            "中英文命令功能相同，可任选其一。 | English and Chinese commands are interchangeable.",
+            "",
+            "**👤 所有成员 | Member commands**",
+            "`/help` · `/帮助` — 查看命令 | Show this guide",
+            "`/completed` · `/打卡` — 今日手动打卡 | Record today's activity",
+            "`/undo` · `/撤销` — 撤销今日打卡（保留语音时长） | Undo today's completion (keep voice time)",
+            "`/stats` · `/统计` — 个人打卡及语音时长 | Personal completion and voice statistics",
+            "`/leaderboard` · `/排行榜` — 本周三项排名 | Current weekly rankings: days, streak and voice time",
+            "`/voice-channels` · `/语音频道` — 查看追踪频道及门槛 | View tracked channels and threshold",
+            "",
+            "**⚙️ 仅管理员 | Administrator commands**",
+            "`/setup` · `/初始化` — 将当前文字频道设为周报频道 | Set current text channel as the report channel",
+            "`/report` · `/周报` — 查看上周报告 | Preview last week's report",
+            "`/track-voice channel:` · `/添加语音追踪 channel:` — 添加练习语音频道 | Add a practice voice channel",
+            "`/remove-track-voice channel:` · `/移除语音追踪 channel:` — 移除追踪频道，保留历史 | Remove tracking, keep history",
+            "`/voice-threshold minutes:` · `/语音打卡时长 minutes:` — 设置每日自动打卡分钟数 | Set daily auto-completion minutes",
+            "",
+            "每日凌晨 4 点截止，每周一凌晨 4 点发布报告（多伦多时间）。",
+            "Daily cutoff and Monday report: 4 AM Toronto time. Default voice threshold: 30 min (configurable).",
+        ]
+        await send_private(interaction, split_lines(lines))
+
+    @bot.tree.command(name="帮助", description="查看所有机器人命令 | Show all commands")
+    @app_commands.guild_only()
+    async def help_cn(interaction: discord.Interaction):
+        await help_command.callback(interaction)
+
     @bot.tree.error
     async def command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
